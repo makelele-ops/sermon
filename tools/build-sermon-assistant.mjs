@@ -8,6 +8,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { validateTranscriptTimestamps } from "./transcript-timestamps.mjs";
 
 const DAY_KO = ["월", "화", "수", "목", "금", "토"];
 
@@ -76,7 +77,11 @@ export async function buildAssistant(root = process.cwd()) {
     let transcript = false;
     if (existsSync(transcriptFile)) {
       const text = terms((await readFile(transcriptFile, "utf8")).replace(/^\uFEFF/, "")).trim();
-      if (text.length > 500) { transcripts[w.weekId] = text; transcript = true; }
+      if (text.length > 500) {
+        validateTranscriptTimestamps(w.weekId, text);
+        transcripts[w.weekId] = text;
+        transcript = true;
+      }
     }
     sermons.set(w.weekId, {
       id: w.weekId,
